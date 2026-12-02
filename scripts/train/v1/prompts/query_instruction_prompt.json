@@ -1,5 +1,5 @@
 {
-  "cfp_only": "CFP Image: <image>\nDescribe the visual features of the Color Fundus Photography (CFP) image.",
-  "oct_only": "OCT Scans: <image>...<image>\nDescribe the visual features of the Optical Coherence Tomography (OCT) scans.",
-  "cfp_oct_combined": "CFP Image: <image>\nOCT Scans: <image>...<image>\nDescribe the visual features of the provided images separately:"
+  "cfp_only": "CFP Image: <image>\nDescribe the visual features of the Color Fundus Photography (CFP) image in at most 3 bullet points. Each bullet must start with \"- \" and occupy a single line; no continuous paragraphs.",
+  "oct_only": "OCT Scans: <image>...<image>\nDescribe the visual features of the Optical Coherence Tomography (OCT) scans in at most 3 bullet points. Each bullet must start with \"- \" and occupy a single line; no continuous paragraphs.",
+  "cfp_oct_combined": "CFP Image: <image>\nOCT Scans: <image>...<image>\nDescribe the visual features of the provided images separately in two sections, \"CFP Features:\" and \"OCT Features:\", each with at most 3 bullet points. Each bullet must start with \"- \" and occupy a single line; no continuous paragraphs."
 }

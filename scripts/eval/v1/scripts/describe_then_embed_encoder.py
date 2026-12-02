@@ -44,18 +44,16 @@ _TRAIN_V1_DIR = Path(os.environ.get('DTE_TRAIN_DIR',
                                     Path(__file__).resolve().parents[3] / 'train' / 'v1'))
 _TEMPLATES_DIR = _TRAIN_V1_DIR / 'prompts'
 
-# Fallbacks mirror v1/prompts/*.json verbatim.
+# Fallbacks mirror v1/prompts/*.json verbatim (bullet-constrained revision).
 _QUERY_FALLBACK = {
-    'C': 'CFP Image: <image>\nDescribe the visual features of the Color Fundus Photography (CFP) image.',
-    'O': 'OCT Scans: <image>...<image>\nDescribe the visual features of the Optical Coherence Tomography (OCT) scans.',
-    'B': 'CFP Image: <image>\nOCT Scans: <image>...<image>\n'
-         'Describe the visual features of the provided images separately:',
+    'C': 'CFP Image: <image>\nDescribe the visual features of the Color Fundus Photography (CFP) image in at most 3 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
+    'O': 'OCT Scans: <image>...<image>\nDescribe the visual features of the Optical Coherence Tomography (OCT) scans in at most 3 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
+    'B': 'CFP Image: <image>\nOCT Scans: <image>...<image>\nDescribe the visual features of the provided images separately in two sections, "CFP Features:" and "OCT Features:", each with at most 3 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
 }
 _DOC_FALLBACK = {
-    'C': 'Disease: {DISEASE_NAME}\nDescribe the visual features for this disease in Color Fundus Photography (CFP).',
-    'O': 'Disease: {DISEASE_NAME}\nDescribe the visual features for this disease in Optical Coherence Tomography (OCT).',
-    'B': 'Disease: {DISEASE_NAME}\nDescribe the visual features for this disease separately in '
-         'Color Fundus Photography (CFP) and Optical Coherence Tomography (OCT).',
+    'C': 'Diagnosis: {DISEASE_NAME}\nDescribe the visual features associated with this diagnosis in Color Fundus Photography (CFP) in at most 5 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
+    'O': 'Diagnosis: {DISEASE_NAME}\nDescribe the visual features associated with this diagnosis in Optical Coherence Tomography (OCT) in at most 5 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
+    'B': 'Diagnosis: {DISEASE_NAME}\nDescribe the visual features associated with this diagnosis separately in two sections, "CFP Features:" and "OCT Features:", each with at most 5 bullet points. Each bullet must start with "- " and occupy a single line; no continuous paragraphs.',
 }
 
 
@@ -100,16 +98,17 @@ def _doc_modality(branch):
 
 
 
-def _image_query_user(mod, n_img):
-    """Rebuild the training-side query user message with the exact image count."""
+def _image_query_user(instr, mod, n_img):
+    """Render the training-side query user message (from the shared prompt
+    templates) with <image> expanded to the exact image count."""
     if mod == 'C':
-        return 'CFP Image: ' + '<image>' * n_img + \
-               '\nDescribe the visual features of the Color Fundus Photography (CFP) image.'
+        return instr['C'].replace('<image>', '<image>' * n_img)
     if mod == 'O':
-        return 'OCT Scans: ' + '<image>' * n_img + \
-               '\nDescribe the visual features of the Optical Coherence Tomography (OCT) scans.'
-    return 'CFP Image: <image>\nOCT Scans: ' + '<image>' * (n_img - 1) + \
-           '\nDescribe the visual features of the provided images separately:'
+        return instr['O'].replace('<image>...<image>', '<image>' * n_img)
+    n_oct = max(0, n_img - 1)
+    return instr['B'].replace(
+        'CFP Image: <image>\nOCT Scans: <image>...<image>',
+        'CFP Image: ' + '<image>' + '\nOCT Scans: ' + '<image>' * n_oct)
 
 
 class DescribeThenEmbedEncoder:
@@ -296,7 +295,7 @@ class DescribeThenEmbedEncoder:
             images = b.get('images')
             if images:
                 mod = _modality_from_branch(b)
-                user = _image_query_user(mod, len(images))
+                user = _image_query_user(self.query_instr, mod, len(images))
                 kind = 'image_' + mod
                 gen_reqs.append(self.InferRequest(
                     messages=[{'role': 'system', 'content': DEFAULT_SYSTEM},
