@@ -14,4 +14,4 @@ dependencies:
       #          peft 0.18.1 / accelerate 1.12.0 / numpy 2.3.5 / qwen-vl-utils 0.0.14 / Pillow 12.0.0
       - -r requirements.txt
       # 评测框架随本仓库提供：
-      #   pip install -e <本目录>/funembed_eval
+      #   pip install -e <仓库根>/scripts/funembed_eval
