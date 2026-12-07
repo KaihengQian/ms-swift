@@ -168,7 +168,16 @@ class RimeEncoder:
         rep = hidden_states[step][-1][0]
         if rep.dim() > 1:
             rep = rep[-1]
+        if not torch.isfinite(rep).all():
+            # degenerate generation (runaway text, no <gen_emb>) produced a
+            # non-finite hidden state — fall back to the LAST generated step's
+            # last-layer hidden, which is finite even for garbage text
+            rep = hidden_states[-1][-1][0]
+            if rep.dim() > 1:
+                rep = rep[-1]
         rep = torch.nn.functional.normalize(rep.float(), p=2, dim=-1)
+        if not torch.isfinite(rep).all():
+            rep = torch.zeros_like(rep)  # ultimate guard; framework rejects non-finite
         return rep.cpu().numpy().astype(np.float64), len(seq), seq
 
     def encode(self, branches):
