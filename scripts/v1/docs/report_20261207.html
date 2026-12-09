@@ -224,6 +224,7 @@ const FAMILIES = {
 const METRIC_NAMES = [['hit','hit'],['recall','recall'],['ndcg','ndcg']];
 const KS = [1,3,5];
 const SPLITS = ['internal','external'];
+const SPLIT_LABELS = {internal:'内部测试集', external:'外部测试集'};
 const TASK_KEYS = {C_text_definition:'CFP→Label',O_text_definition:'OCT→Label',B_text_definition:'CFP+OCT→Label',
                    C_C:'CFP→CFP',O_O:'OCT→OCT',B_B:'CFP+OCT→CFP+OCT',O_C:'OCT→CFP',C_O:'CFP→OCT'};
 const CKS = ['final','211','422','633','844','1055'];
@@ -268,7 +269,7 @@ function buildControls(){
   fillSelect(document.getElementById('famSel'),Object.entries(FAMILIES).map(([k,f])=>[k,f.label]),S.fam);
   fillSelect(document.getElementById('metricName'),METRIC_NAMES.map(([v])=>[v,v]),S.mname);
   fillSelect(document.getElementById('metricK'),KS.map(k=>[k,'@'+k]),S.k);
-  fillSelect(document.getElementById('splitSel'),SPLITS,S.split);
+  fillSelect(document.getElementById('splitSel'),SPLITS.map(s=>[s,SPLIT_LABELS[s]]),S.split);
   const sel=document.getElementById('expSel'),menu=document.getElementById('expMenu');
   const syncLabel=()=>{sel.innerHTML='';const o=document.createElement('option');o.textContent='已选 '+S.exps.size+' 项';o.selected=true;sel.appendChild(o);};
   const buildMenu=()=>{
@@ -308,7 +309,7 @@ const TINTS=[
 function renderTable(){
   const tasks=FAMILIES[S.fam].tasks, m=curMetric();
   const exps=ORDER.filter(e=>S.exps.has(e));
-  document.getElementById('tblSub').textContent=FAMILIES[S.fam].label+' · '+m+' · '+S.split+'（格内下行小字 = 相对 native 基线差值）';
+  document.getElementById('tblSub').textContent=FAMILIES[S.fam].label+' · '+m+' · '+SPLIT_LABELS[S.split]+'（格内下行小字 = 相对 native 基线差值）';
   document.getElementById('mainTable').style.setProperty('--ntasks',tasks.length);
   document.getElementById('tblHead').innerHTML=
     '<tr><th class="corner">模型</th><th class="bback">Backbone</th><th class="bback">CKPT</th>'+tasks.map((t,i)=>{
